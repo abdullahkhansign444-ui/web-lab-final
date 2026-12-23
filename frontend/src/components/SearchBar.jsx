@@ -1,4 +1,4 @@
-export default function SearchBar({ search, onSearch, priority, onPriority }) {
+export default function SearchBar({ search, onSearch, priority, onPriority, sort, onSort, onExport, canExport }) {
   return (
     <div className="filters">
       <input
@@ -14,6 +14,12 @@ export default function SearchBar({ search, onSearch, priority, onPriority }) {
         <option value="Medium">Medium priority</option>
         <option value="High">High priority</option>
       </select>
+      <select aria-label="Sort tasks" value={sort} onChange={(event) => onSort(event.target.value)}>
+        <option value="due">Sort by due date</option>
+        <option value="priority">Sort by priority</option>
+        <option value="newest">Sort by newest</option>
+      </select>
+      <button disabled={!canExport} onClick={onExport}>Export to Excel</button>
     </div>
   );
 }
