@@ -1,6 +1,6 @@
 # Student Task Tracker
 
-A full-stack CRUD app for keeping track of study tasks. You can add, edit, delete, search and filter tasks, and mark a task Done or Pending with one click.
+A full-stack CRUD app for keeping track of study tasks. You can add, edit, delete and search tasks, filter them by status or priority, and mark a task Done or Pending with one click.
 
 - **Live app:** https://abdullah-task-tracker.vercel.app
 - **Live API:** https://abdullah-task-tracker-api.vercel.app/api/tasks
@@ -47,6 +47,7 @@ Open http://localhost:5173.
 
 | Method | Endpoint | Success | Errors |
 |---|---|---|---|
+| GET | /api/health | 200 | |
 | GET | /api/tasks | 200 | 500 |
 | GET | /api/tasks/:id | 200 | 404, 500 |
 | POST | /api/tasks | 201 | 400, 500 |
