@@ -2,6 +2,9 @@
 
 A full-stack CRUD app for keeping track of study tasks. You can add, edit, delete, search and filter tasks, and mark a task Done or Pending with one click.
 
+- **Live app:** https://abdullah-task-tracker.vercel.app
+- **Live API:** https://abdullah-task-tracker-api.vercel.app/api/tasks
+
 - **Frontend:** React (Vite)
 - **Backend:** Node.js + Express (separate API server)
 - **Database:** Firebase Cloud Firestore
