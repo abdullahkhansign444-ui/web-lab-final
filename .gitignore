@@ -1,0 +1,9 @@
+node_modules/
+venv/
+dist/
+.env
+.env.*
+!.env.example
+*firebase-adminsdk*.json
+API-KEYS.txt
+.DS_Store
