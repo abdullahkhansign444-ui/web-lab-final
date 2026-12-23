@@ -1,9 +1,14 @@
 import { dueText, formatDate, isOverdue } from '../utils/dates.js';
 
-export default function TaskCard({ task, busy, onToggle, onEdit, onDelete }) {
+export default function TaskCard({ task, busy, draggable, onToggle, onEdit, onCopy, onDelete }) {
   const done = task.status === 'Done';
   return (
-    <li className={done ? 'card done' : 'card'} aria-busy={busy}>
+    <li
+      className={done ? 'card done' : 'card'}
+      aria-busy={busy}
+      draggable={draggable && !busy}
+      onDragStart={draggable ? (event) => event.dataTransfer.setData('text/plain', task.id) : undefined}
+    >
       <div className="card-text">
         <h3>{task.title}</h3>
         <p className="description">{task.description}</p>
@@ -24,6 +29,7 @@ export default function TaskCard({ task, busy, onToggle, onEdit, onDelete }) {
           {done ? 'Mark pending' : 'Mark done'}
         </button>
         <button disabled={busy} onClick={() => onEdit(task)} aria-label={`Edit ${task.title}`}>Edit</button>
+        <button disabled={busy} onClick={() => onCopy(task)} aria-label={`Copy ${task.title}`}>Copy</button>
         <button className="danger" disabled={busy} onClick={() => onDelete(task)} aria-label={`Delete ${task.title}`}>
           Delete
         </button>

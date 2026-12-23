@@ -7,7 +7,9 @@ import Planner from '../components/Planner.jsx';
 import Sidebar from '../components/Sidebar.jsx';
 import StatisticsCards from '../components/StatisticsCards.jsx';
 import SearchBar from '../components/SearchBar.jsx';
+import Toolbar from '../components/Toolbar.jsx';
 import TaskList from '../components/TaskList.jsx';
+import TaskBoard from '../components/TaskBoard.jsx';
 import TaskForm from '../components/TaskForm.jsx';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
 
@@ -30,9 +32,10 @@ export default function Dashboard() {
   const [day, setDay] = useState(''); // '' = every day
   const [sort, setSort] = useState('due');
   const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'light');
+  const [view, setView] = useState(() => localStorage.getItem('view') || 'list');
   const [formTask, setFormTask] = useState(null); // null = closed, {} = new task, task = edit
-  const [taskToDelete, setTaskToDelete] = useState(null);
-  const [busyId, setBusyId] = useState(null);
+  const [tasksToDelete, setTasksToDelete] = useState([]); // waiting for confirmation
+  const [busyIds, setBusyIds] = useState([]); // tasks being changed right now
 
   async function loadTasks() {
     setLoading(true);
@@ -56,6 +59,10 @@ export default function Dashboard() {
     document.documentElement.dataset.theme = theme;
     localStorage.setItem('theme', theme);
   }, [theme]);
+
+  useEffect(() => {
+    localStorage.setItem('view', view);
+  }, [view]);
 
   // Hides the success message after 4 seconds
   useEffect(() => {
@@ -81,32 +88,41 @@ export default function Dashboard() {
   }
 
   async function toggleStatus(task) {
-    setBusyId(task.id);
+    setBusyIds([task.id]);
     setActionError('');
     try {
       replaceTask(await api.setTaskStatus(task.id, task.status === 'Done' ? 'Pending' : 'Done'));
     } catch (error) {
       setActionError(error.message);
     } finally {
-      setBusyId(null);
+      setBusyIds([]);
     }
   }
 
-  async function confirmDelete() {
-    const { id } = taskToDelete;
-    setTaskToDelete(null);
-    setBusyId(id);
-    setActionError('');
-    try {
-      await api.deleteTask(id);
-      setTasks((current) => current.filter((task) => task.id !== id));
-      setSuccess('Task deleted');
-    } catch (error) {
-      setActionError(error.message);
-    } finally {
-      setBusyId(null);
-    }
+  // Called when a card is dropped on a board column
+  function moveTask(id, newStatus) {
+    const task = tasks.find((item) => item.id === id);
+    if (task && task.status !== newStatus) toggleStatus(task);
   }
+
+  // Deletes one task or all completed tasks. Tasks that fail to delete stay in the list.
+  async function confirmDelete() {
+    const ids = tasksToDelete.map((task) => task.id);
+    setTasksToDelete([]);
+    setBusyIds(ids);
+    setActionError('');
+    const results = await Promise.allSettled(ids.map((id) => api.deleteTask(id)));
+    const deleted = ids.filter((id, index) => results[index].status === 'fulfilled');
+    const failed = results.find((result) => result.status === 'rejected');
+    setTasks((current) => current.filter((task) => !deleted.includes(task.id)));
+    if (deleted.length > 0) setSuccess(deleted.length === 1 ? 'Task deleted' : `${deleted.length} tasks deleted`);
+    if (failed) setActionError(failed.reason.message);
+    setBusyIds([]);
+  }
+
+  // Opens the add form with the same details. The due date is left empty on purpose.
+  const copyTask = ({ title, description, priority: level }) =>
+    setFormTask({ title, description, priority: level });
 
   function clearFilters() {
     setSearch('');
@@ -127,13 +143,41 @@ export default function Dashboard() {
     done: tasks.length - pending,
   };
   const ready = !loading && !loadError;
+  const doneTasks = tasks.filter((task) => task.status === 'Done');
+  const words = search.trim().toLowerCase();
   const visibleTasks = tasks.filter(
     (task) =>
       (status === 'All' || (status === 'Overdue' ? isOverdue(task) : task.status === status)) &&
       (!day || task.dueDate === day) &&
       (priority === 'All' || task.priority === priority) &&
-      task.title.toLowerCase().includes(search.trim().toLowerCase())
+      `${task.title}\n${task.description}`.toLowerCase().includes(words)
   ).sort(SORTS[sort]);
+
+  // Keyboard shortcuts: N adds a task, / moves to the search box
+  useEffect(() => {
+    function onKey(event) {
+      const typing = event.target.closest('input, select, textarea, dialog');
+      if (!ready || typing || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key === 'n' || event.key === 'N') {
+        event.preventDefault();
+        openNewTask();
+      } else if (event.key === '/') {
+        event.preventDefault();
+        document.getElementById('search').focus();
+      }
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  const taskProps = {
+    tasks: visibleTasks,
+    busyIds,
+    onToggle: toggleStatus,
+    onEdit: setFormTask,
+    onCopy: copyTask,
+    onDelete: (task) => setTasksToDelete([task]),
+  };
 
   return (
     <>
@@ -174,8 +218,15 @@ export default function Dashboard() {
                 onPriority={setPriority}
                 sort={sort}
                 onSort={setSort}
-                canExport={visibleTasks.length > 0}
+              />
+              <Toolbar
+                view={view}
+                onView={setView}
+                shown={visibleTasks.length}
+                total={tasks.length}
+                doneCount={doneTasks.length}
                 onExport={() => exportCsv(visibleTasks)}
+                onDeleteDone={() => setTasksToDelete(doneTasks)}
               />
               {day && (
                 <p className="day-note">
@@ -183,25 +234,23 @@ export default function Dashboard() {
                   <button className="link" onClick={() => setDay('')}>Show every day</button>
                 </p>
               )}
-              <TaskList
-                tasks={visibleTasks}
-                hasTasks={tasks.length > 0}
-                grouped={sort === 'due'}
-                busyId={busyId}
-                onAdd={openNewTask}
-                onClear={clearFilters}
-                onToggle={toggleStatus}
-                onEdit={setFormTask}
-                onDelete={setTaskToDelete}
-              />
+              {visibleTasks.length === 0 && (
+                <div className="notice">
+                  <p>{tasks.length ? 'No tasks match your search or filters.' : 'No tasks yet. Add your first task to get started.'}</p>
+                  <button onClick={tasks.length ? clearFilters : openNewTask}>{tasks.length ? 'Clear filters' : 'Add task'}</button>
+                </div>
+              )}
+              {visibleTasks.length > 0 && view === 'list' && <TaskList {...taskProps} grouped={sort === 'due'} />}
+              {visibleTasks.length > 0 && view === 'board' && <TaskBoard {...taskProps} onMove={moveTask} />}
+              <p className="hint">Keyboard: press N to add a task, or / to search.</p>
             </div>
           </div>
         )}
       </main>
       <div className="toast" role="status">{success}</div>
       {formTask && <TaskForm task={formTask} onSave={saveTask} onClose={() => setFormTask(null)} />}
-      {taskToDelete && (
-        <ConfirmDialog task={taskToDelete} onConfirm={confirmDelete} onCancel={() => setTaskToDelete(null)} />
+      {tasksToDelete.length > 0 && (
+        <ConfirmDialog tasks={tasksToDelete} onConfirm={confirmDelete} onCancel={() => setTasksToDelete([])} />
       )}
     </>
   );

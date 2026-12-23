@@ -10,15 +10,7 @@ function groupName(task) {
 }
 
 // grouped = true splits the list under headings such as Today and Later
-export default function TaskList({ tasks, hasTasks, grouped, busyId, onAdd, onClear, ...actions }) {
-  if (tasks.length === 0) {
-    return (
-      <div className="notice">
-        <p>{hasTasks ? 'No tasks match your search or filters.' : 'No tasks yet. Add your first task to get started.'}</p>
-        <button onClick={hasTasks ? onClear : onAdd}>{hasTasks ? 'Clear filters' : 'Add task'}</button>
-      </div>
-    );
-  }
+export default function TaskList({ tasks, grouped, busyIds, ...actions }) {
   const names = grouped ? ['Overdue', 'Today', 'Next 7 days', 'Later', 'Done'] : ['Tasks'];
   return names.map((name) => {
     const items = grouped ? tasks.filter((task) => groupName(task) === name) : tasks;
@@ -28,7 +20,7 @@ export default function TaskList({ tasks, hasTasks, grouped, busyId, onAdd, onCl
         <h2>{name}</h2>
         <ul className="list">
           {items.map((task) => (
-            <TaskCard key={task.id} task={task} busy={busyId === task.id} {...actions} />
+            <TaskCard key={task.id} task={task} busy={busyIds.includes(task.id)} {...actions} />
           ))}
         </ul>
       </section>
