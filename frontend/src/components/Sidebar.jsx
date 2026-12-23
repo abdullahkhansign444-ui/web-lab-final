@@ -3,6 +3,7 @@ export default function Sidebar({ counts, status, onStatus }) {
   const views = [
     { value: 'All', label: 'All tasks', count: counts.total },
     { value: 'Pending', label: 'Pending', count: counts.pending },
+    { value: 'Overdue', label: 'Overdue', count: counts.overdue },
     { value: 'Done', label: 'Done', count: counts.done },
   ];
   return (
