@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Modal from './Modal.jsx';
+import { addDays, today } from '../utils/dates.js';
 
 const EMPTY = { title: '', description: '', priority: 'Medium', dueDate: '', status: 'Pending' };
 
@@ -26,8 +27,9 @@ export default function TaskForm({ task, onSave, onClose }) {
   const [serverError, setServerError] = useState('');
   const [saving, setSaving] = useState(false);
 
-  function change(event) {
-    const { name, value } = event.target;
+  const change = (event) => setField(event.target.name, event.target.value);
+
+  function setField(name, value) {
     setValues((current) => ({ ...current, [name]: value }));
     setErrors((current) => ({ ...current, [name]: undefined }));
   }
@@ -61,10 +63,10 @@ export default function TaskForm({ task, onSave, onClose }) {
     <Modal title={isEdit ? 'Edit task' : 'Add task'} onClose={onClose}>
       <form onSubmit={submit} noValidate>
         {serverError && <p className="alert" role="alert">{serverError}</p>}
-        <label htmlFor="title">Title</label>
+        <label htmlFor="title">Title <span className="count">{values.title.trim().length}/100</span></label>
         <input {...field('title')} />
         {errorText('title')}
-        <label htmlFor="description">Description</label>
+        <label htmlFor="description">Description <span className="count">{values.description.trim().length}/500</span></label>
         <textarea rows="3" {...field('description')} />
         {errorText('description')}
         <div className="row">
@@ -85,6 +87,11 @@ export default function TaskForm({ task, onSave, onClose }) {
             <input type="date" {...field('dueDate')} />
             {errorText('dueDate')}
           </div>
+        </div>
+        <div className="quick-dates" role="group" aria-label="Quick due dates">
+          {[['Today', 0], ['Tomorrow', 1], ['In a week', 7]].map(([label, days]) => (
+            <button key={label} type="button" onClick={() => setField('dueDate', addDays(today(), days))}>{label}</button>
+          ))}
         </div>
         <div className="actions end">
           <button type="button" onClick={onClose}>Cancel</button>
