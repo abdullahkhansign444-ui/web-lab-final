@@ -77,6 +77,12 @@ test('PUT and PATCH update a task (200, 400)', async () => {
   assert.equal((await call('PATCH', `/${id}`, {})).status, 400);
 });
 
+test('Broken address returns 400, not 500', async () => {
+  const res = await call('GET', '/%');
+  assert.equal(res.status, 400);
+  assert.ok(res.json.message);
+});
+
 test('Health check returns 200', async () => {
   const res = await fetch(base.replace('/tasks', '/health'));
   assert.equal(res.status, 200);
@@ -84,10 +90,14 @@ test('Health check returns 200', async () => {
 });
 
 test('Unknown id returns 404', async () => {
+  const unknown = '/aaaaaaaaaaaaaaaaaaaa';
+  assert.equal((await call('GET', unknown)).status, 404);
   assert.equal((await call('GET', '/no-such-id')).status, 404);
-  assert.equal((await call('PATCH', '/no-such-id', { status: 'Done' })).status, 404);
-  assert.equal((await call('PUT', '/no-such-id', { ...valid, status: 'Done' })).status, 404);
-  assert.equal((await call('DELETE', '/no-such-id')).status, 404);
+  assert.equal((await call('GET', '/__x__')).status, 404);
+  assert.equal((await call('GET', '/a%2Fb')).status, 404);
+  assert.equal((await call('PATCH', unknown, { status: 'Done' })).status, 404);
+  assert.equal((await call('PUT', unknown, { ...valid, status: 'Done' })).status, 404);
+  assert.equal((await call('DELETE', unknown)).status, 404);
 });
 
 test('Database failure returns 500', async (t) => {
