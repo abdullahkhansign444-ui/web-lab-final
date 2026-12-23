@@ -15,7 +15,9 @@ A full-stack CRUD app for keeping track of study tasks. You can add, edit, delet
 - Keyboard shortcuts: N adds a task, / moves to the search box
 - Totals, overdue count and a progress bar
 - Export the shown tasks to a file that opens in Excel
-- Dark mode, saved for the next visit
+- Sidebar with tasks due today, the next 7 days and each priority, with counts
+- Focus timer: 25 or 15 minutes for a chosen task, or a 5-minute break
+- Dark mode by default, with a light mode that is saved for the next visit
 - Works on phones and computers
 
 ## Links and stack

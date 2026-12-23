@@ -54,11 +54,25 @@ input, select, textarea { width: 100%; min-height: 42px; padding: 8px 12px; bord
 .marks .high { border-radius: 1px; transform: rotate(45deg); }
 .marks .done { background: none; border: 1.5px solid currentColor; }
 
-.layout { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 32px; align-items: start; padding-top: 8px; }
-.sidebar { display: grid; gap: 4px; }
+.layout { display: grid; grid-template-columns: 216px minmax(0, 1fr); gap: 32px; align-items: start; padding-top: 8px; }
+aside { display: grid; gap: 28px; }
+aside h2 { font-size: .9375rem; font-weight: 600; }
+.sidebar h2 { margin: 20px 15px 6px; }
+.views-list, .priority-list { display: grid; gap: 4px; }
 .sidebar button { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-color: transparent; background: none; }
 .sidebar button:hover { background: var(--tint); }
-.sidebar button[aria-pressed='true'] { background: var(--blue); color: var(--on-blue); font-weight: 600; }
+.views-list button[aria-pressed='true'] { background: var(--blue); color: var(--on-blue); font-weight: 600; }
+.priority-list button[aria-pressed='true'] { border-color: var(--blue); background: var(--tint); }
+.sidebar .clear { justify-content: center; width: 100%; margin-top: 12px; border-color: var(--line); }
+
+.timer { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.lengths, .timer-actions { display: flex; gap: 6px; }
+.lengths button, .timer-actions button { flex: 1; padding: 0 4px; }
+.lengths button { min-height: 36px; font-size: .8125rem; }
+.lengths button[aria-pressed='true'] { border-color: var(--blue); background: var(--tint); font-weight: 600; }
+.clock { text-align: center; font-size: 2.5rem; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.timer-note { overflow-wrap: anywhere; font-weight: 500; }
+.timer-note:empty { display: none; }
 
 .stats { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 40px; margin-bottom: 24px; }
 .stats dl { display: flex; flex-wrap: wrap; gap: 12px 32px; }
@@ -137,7 +151,10 @@ label { display: block; margin: 14px 0 4px; font-weight: 500; }
 @media (max-width: 800px) {
   .header-inner, .page { padding: 16px; }
   .layout { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-top: 0; }
-  .sidebar { grid-template-columns: repeat(2, 1fr); }
+  aside { display: contents; }
+  .views-list { grid-template-columns: repeat(2, 1fr); }
+  .priority-list { grid-template-columns: repeat(3, 1fr); }
+  .timer { order: 1; } /* the task list comes before the timer on a phone */
   .stats dl { gap: 12px 24px; }
   .filters select { flex: 1 1 140px; }
   .toolbar button { flex: 1; }

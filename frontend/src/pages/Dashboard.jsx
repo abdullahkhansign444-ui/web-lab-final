@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import * as api from '../services/api.js';
-import { formatDate, isOverdue } from '../utils/dates.js';
+import { daysUntil, formatDate, isOverdue } from '../utils/dates.js';
 import { exportCsv } from '../utils/exportCsv.js';
 import Header from '../components/Header.jsx';
 import Planner from '../components/Planner.jsx';
 import Sidebar from '../components/Sidebar.jsx';
+import FocusTimer from '../components/FocusTimer.jsx';
 import StatisticsCards from '../components/StatisticsCards.jsx';
 import SearchBar from '../components/SearchBar.jsx';
 import Toolbar from '../components/Toolbar.jsx';
@@ -20,6 +21,16 @@ const SORTS = {
   newest: (a, b) => b.createdAt.localeCompare(a.createdAt),
 };
 
+// What each sidebar button shows
+const VIEWS = {
+  All: () => true,
+  Today: (task) => task.status === 'Pending' && daysUntil(task.dueDate) === 0,
+  Week: (task) => task.status === 'Pending' && daysUntil(task.dueDate) >= 1 && daysUntil(task.dueDate) <= 7,
+  Pending: (task) => task.status === 'Pending',
+  Overdue: isOverdue,
+  Done: (task) => task.status === 'Done',
+};
+
 export default function Dashboard() {
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -31,7 +42,7 @@ export default function Dashboard() {
   const [priority, setPriority] = useState('All');
   const [day, setDay] = useState(''); // '' = every day
   const [sort, setSort] = useState('due');
-  const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'light');
+  const [theme, setTheme] = useState(document.documentElement.dataset.theme); // set in index.html
   const [view, setView] = useState(() => localStorage.getItem('view') || 'list');
   const [formTask, setFormTask] = useState(null); // null = closed, {} = new task, task = edit
   const [tasksToDelete, setTasksToDelete] = useState([]); // waiting for confirmation
@@ -54,11 +65,13 @@ export default function Dashboard() {
     loadTasks();
   }, []);
 
-  // Remembers the chosen colours for the next visit
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    localStorage.setItem('theme', theme);
-  }, [theme]);
+  // Remembers the choice for the next visit
+  function toggleTheme() {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    setTheme(next);
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem('chosen-theme', next);
+  }
 
   useEffect(() => {
     localStorage.setItem('view', view);
@@ -136,18 +149,24 @@ export default function Dashboard() {
 
   const pendingTasks = tasks.filter((task) => task.status === 'Pending').sort(SORTS.due);
   const pending = pendingTasks.length;
+  const count = (test) => tasks.filter(test).length;
   const counts = {
     total: tasks.length,
     pending,
-    overdue: tasks.filter(isOverdue).length,
+    today: count(VIEWS.Today),
+    week: count(VIEWS.Week),
+    overdue: count(VIEWS.Overdue),
     done: tasks.length - pending,
+    High: count((task) => task.priority === 'High'),
+    Medium: count((task) => task.priority === 'Medium'),
+    Low: count((task) => task.priority === 'Low'),
   };
   const ready = !loading && !loadError;
   const doneTasks = tasks.filter((task) => task.status === 'Done');
   const words = search.trim().toLowerCase();
   const visibleTasks = tasks.filter(
     (task) =>
-      (status === 'All' || (status === 'Overdue' ? isOverdue(task) : task.status === status)) &&
+      VIEWS[status](task) &&
       (!day || task.dueDate === day) &&
       (priority === 'All' || task.priority === priority) &&
       `${task.title}\n${task.description}`.toLowerCase().includes(words)
@@ -186,7 +205,7 @@ export default function Dashboard() {
         nextTask={pendingTasks[0]}
         ready={ready}
         theme={theme}
-        onTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+        onTheme={toggleTheme}
         onAdd={openNewTask}
       >
         {ready && <Planner tasks={tasks} day={day} onDay={setDay} />}
@@ -208,7 +227,18 @@ export default function Dashboard() {
         )}
         {ready && (
           <div className="layout">
-            <Sidebar counts={counts} status={status} onStatus={setStatus} />
+            <aside>
+              <Sidebar
+                counts={counts}
+                status={status}
+                onStatus={setStatus}
+                priority={priority}
+                onPriority={setPriority}
+                filtered={status !== 'All' || priority !== 'All' || day !== '' || words !== ''}
+                onClear={clearFilters}
+              />
+              <FocusTimer tasks={pendingTasks} />
+            </aside>
             <div>
               <StatisticsCards counts={counts} />
               <SearchBar
