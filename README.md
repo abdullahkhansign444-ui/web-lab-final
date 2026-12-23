@@ -8,7 +8,11 @@ A full-stack CRUD app for keeping track of study tasks. You can add, edit, delet
 - One-click Done or Pending, with a count of pending tasks
 - 14-day planner: see what is due each day and choose a day to filter the list
 - Tasks grouped as Overdue, Today, Next 7 days, Later and Done
-- Search by title, filter by status or priority, and sort by due date, priority or newest
+- List or board view. On the board, drag a task to Done or Pending
+- Search titles and descriptions, filter by status or priority, and sort by due date, priority or newest
+- Copy a task, or delete all completed tasks at once
+- Quick due dates (Today, Tomorrow, In a week) and character counters in the form
+- Keyboard shortcuts: N adds a task, / moves to the search box
 - Totals, overdue count and a progress bar
 - Export the shown tasks to a file that opens in Excel
 - Dark mode, saved for the next visit
