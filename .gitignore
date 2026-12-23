@@ -7,3 +7,4 @@ dist/
 *firebase-adminsdk*.json
 API-KEYS.txt
 .DS_Store
+.claude/
