@@ -17,7 +17,8 @@ async function request(path, method = 'GET', body) {
   return data;
 }
 
-export const getTasks = () => request('');
+// Loading the list is safe to repeat, so it is tried once more if the connection drops
+export const getTasks = () => request('').catch(() => request(''));
 export const createTask = (task) => request('', 'POST', task);
 export const updateTask = (id, task) => request(`/${id}`, 'PUT', task);
 export const setTaskStatus = (id, status) => request(`/${id}`, 'PATCH', { status });

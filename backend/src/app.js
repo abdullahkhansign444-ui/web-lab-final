@@ -10,7 +10,7 @@ const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
   .split(',')
   .map((url) => url.trim().replace(/\/$/, ''));
 
-app.use(cors({ origin: allowedOrigins }));
+app.use(cors({ origin: allowedOrigins, maxAge: 600 }));
 app.use(express.json());
 
 app.get('/', (req, res) => res.json({ message: 'Student Task Tracker API is running' }));
