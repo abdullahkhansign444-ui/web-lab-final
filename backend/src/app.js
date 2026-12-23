@@ -14,6 +14,7 @@ app.use(cors({ origin: allowedOrigins }));
 app.use(express.json());
 
 app.get('/', (req, res) => res.json({ message: 'Student Task Tracker API is running' }));
+app.get('/api/health', (req, res) => res.status(200).json({ status: 'ok' }));
 app.use('/api/tasks', taskRoutes);
 
 app.use(notFound);

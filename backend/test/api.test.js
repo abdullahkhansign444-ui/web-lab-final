@@ -77,6 +77,12 @@ test('PUT and PATCH update a task (200, 400)', async () => {
   assert.equal((await call('PATCH', `/${id}`, {})).status, 400);
 });
 
+test('Health check returns 200', async () => {
+  const res = await fetch(base.replace('/tasks', '/health'));
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { status: 'ok' });
+});
+
 test('Unknown id returns 404', async () => {
   assert.equal((await call('GET', '/no-such-id')).status, 404);
   assert.equal((await call('PATCH', '/no-such-id', { status: 'Done' })).status, 404);
