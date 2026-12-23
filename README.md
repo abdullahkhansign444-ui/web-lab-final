@@ -2,6 +2,20 @@
 
 A full-stack CRUD app for keeping track of study tasks. You can add, edit, delete and search tasks, filter them by status or priority, and mark a task Done or Pending with one click.
 
+## Features
+
+- Add, edit and delete tasks, with form checks and a confirmation before deleting
+- One-click Done or Pending, with a count of pending tasks
+- 14-day planner: see what is due each day and choose a day to filter the list
+- Tasks grouped as Overdue, Today, Next 7 days, Later and Done
+- Search by title, filter by status or priority, and sort by due date, priority or newest
+- Totals, overdue count and a progress bar
+- Export the shown tasks to a file that opens in Excel
+- Dark mode, saved for the next visit
+- Works on phones and computers
+
+## Links and stack
+
 - **Live app:** https://abdullah-task-tracker.vercel.app
 - **Live API:** https://abdullah-task-tracker-api.vercel.app/api/tasks
 
